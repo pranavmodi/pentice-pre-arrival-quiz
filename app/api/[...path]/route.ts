@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { checkUpdates, Updates } from '../../../lib/updates/service'
 import { Store } from '../../../lib/store'
 import { Problem } from '../../../lib/model'
 
@@ -30,6 +31,10 @@ async function handler(req: Request, ctx: Context) {
     const route = req.method + ' ' + parts.join('/')
     const id = parts[1]
     const db = (state.arrivalDb ??= new Store(process.env.DATABASE_PATH || 'arrival.sqlite'))
+    const propertyRoute = parts.length === 3 && parts[0] === 'properties'
+    const property = z.enum(['harbor', 'pine'])
+    if (propertyRoute && req.method === 'GET' && parts[2] === 'updates')
+      return response(new Updates(db).history(property.parse(id)))
     if (route === 'GET operations/arrivals') return response(db.arrivals())
     if (route === 'GET operations/most-missed') return response(db.metrics())
     if (route === 'GET quizzes') return response(db.versions())
@@ -43,6 +48,10 @@ async function handler(req: Request, ctx: Context) {
       if (!req.headers.get('content-type')?.startsWith('application/json'))
         throw new Problem('Use application/json.', 415)
       const body = await req.json().catch(() => null)
+      if (propertyRoute && req.method === 'POST' && parts[2] === 'check-updates') {
+        z.strictObject({}).parse(body)
+        return response(await checkUpdates(db, property.parse(id)))
+      }
       if (route === 'POST quizzes') {
         const { property, strategy, force } = prepareSchema.parse(body)
         const { questions, markdown, ...info } = await db.prepare(property, strategy, force)

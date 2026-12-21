@@ -2,9 +2,11 @@
 
 Pentice pre-arrival quiz, Type A. A guest may know the parking price and still arrive without a reserved space. Open **Emma Wilson** in Arrivals to see a passing score, the precise rule she missed and a suggested follow-up.
 
+**Part 2 on `change-1`** covers weekly guide changes and targeted guest notifications. See [the five-line explanation and runnable demo](CHANGE-1.md). After building, run `npm run demo:updates` for an isolated example without an API key.
+
 **Proof of concept scope**
 
-Quiz generation, validation, scoring, persistence and reporting are functional. Reservations and historical attempts are synthetic. Guest invitations are simulated through local links. Authentication, reservation system integration, automated messaging and human approval are outside this prototype’s scope.
+Quiz generation, validation, scoring, persistence and reporting are functional. Reservations and historical attempts are synthetic. Guest invitations are simulated through local links. Authentication, reservation system integration, real message delivery and human approval are outside this prototype’s scope.
 
 **No API key is required to run the application.** Without a key, the app uses pre-reviewed quizzes for both properties.
 
